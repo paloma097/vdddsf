@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verdade ou Desafio com Garrafa</title>
+<style>
+    body {
+        font-family: 'Arial', sans-serif;
+        background: linear-gradient(to right, #ff66cc, #ff3399);
+        color: #fff;
+        text-align: center;
+        padding: 30px;
+    }
+    h1 {
+        font-size: 3em;
+        margin-bottom: 20px;
+        text-shadow: 2px 2px #ff00aa;
+    }
+    #telaInicial, #telaJogo, #telaFinal {
+        display: none;
+    }
+    button {
+        font-size: 1.2em;
+        padding: 15px 30px;
+        margin: 10px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        background-color: #fff;
+        color: #ff3399;
+        transition: 0.3s;
+    }
+    button:hover {
+        background-color: #ff3399;
+        color: #fff;
+    }
+    #resultado {
+        margin-top: 30px;
+        font-size: 2em;
+        min-height: 80px;
+        font-weight: bold;
+    }
+    input, select {
+        padding: 10px;
+        font-size: 1.1em;
+        border-radius: 8px;
+        border: none;
+        margin-bottom: 20px;
+        text-align: center;
+    }
+    #garrafa {
+        width: 120px;
+        height: 120px;
+        margin: 20px auto;
+        transition: transform 2s ease;
+    }
+    #placar {
+        margin-top: 20px;
+        font-size: 1.3em;
+        text-align: left;
+        max-width: 400px;
+        margin-left: auto;
+        margin-right: auto;
+        line-height: 1.5em;
+    }
+</style>
+</head>
+<body>
+
+<div id="telaInicial">
+    <h1>Verdade ou Desafio</h1>
+    <p>Digite 2 a 4 nomes de jogadores (separados por vírgula):</p>
+    <input type="text" id="nomesJogadores" placeholder="Ex: Ana, João, Luísa">
+    <br>
+    <p>Escolha o nível:</p>
+    <select id="nivel">
+        <option value="facil">Fácil</option>
+        <option value="medio">Médio</option>
+        <option value="pesado">Pesado</option>
+    </select>
+    <br>
+    <button onclick="começarJogo()">Começar</button>
+</div>
+
+<div id="telaJogo">
+    <h1 id="vezJogador"></h1>
+    <img id="garrafa" src="https://i.postimg.cc/qRz4XgFf/garrafa.png" alt="Garrafa Giratória">
+    <p>Escolha uma opção:</p>
+    <button onclick="gerar('verdade')">Verdade</button>
+    <button onclick="gerar('desafio')">Desafio</button>
+
+    <div id="resultado"></div>
+    <div id="placar"></div>
+
+    <br>
+    <button onclick="proximoJogador()">Próximo Jogador</button>
+    <button onclick="reiniciar()">Reiniciar</button>
+</div>
+
+<div id="telaFinal">
+    <h1>Fim do Jogo!</h1>
+    <div id="placarFinal"></div>
+    <button onclick="reiniciar()">Jogar Novamente</button>
+</div>
+
+<audio id="somGarrafa" src="https://www.soundjay.com/button/sounds/button-16.mp3"></audio>
+<audio id="somVerdade" src="https://www.soundjay.com/button/sounds/button-09.mp3"></audio>
+<audio id="somDesafio" src="https://www.soundjay.com/button/sounds/button-10.mp3"></audio>
+
+<script>
+// Perguntas e desafios (exemplo reduzido)
+const verdades = {
+    facil: ["Qual é o seu maior medo?","Você já contou uma mentira pequena?"],
+    medio: ["Qual foi a situação mais embaraçosa que já passou?","Você já se apaixonou à primeira vista?"],
+    pesado: ["Qual é o seu segredo mais estranho?","Você já traiu alguém?"]
+};
+const desafios = {
+    facil: ["Dance por 10 segundos.","Cante uma música que saiba."],
+    medio: ["Imite alguém da sala por 30 segundos.","Envie uma mensagem engraçada."],
+    pesado: ["Dance sem música por 1 minuto.","Cante uma música inteira."]
+};
+
+let jogadores=[], pontuacoes=[], indiceJogador=0, nivelEscolhido="facil", rodadas=0, maxRodadas=10;
+const telaInicial=document.getElementById("telaInicial");
+const telaJogo=document.getElementById("telaJogo");
+const telaFinal=document.getElementById("telaFinal");
+const vezJogador=document.getElementById("vezJogador");
+const resultadoDiv=document.getElementById("resultado");
+const placarDiv=document.getElementById("placar");
+const placarFinalDiv=document.getElementById("placarFinal");
+const garrafa=document.getElementById("garrafa");
+const somGarrafa=document.getElementById("somGarrafa");
+const somVerdade=document.getElementById("somVerdade");
+const somDesafio=document.getElementById("somDesafio");
+
+telaInicial.style.display="block";
+
+function começarJogo(){
+    const nomes=document.getElementById("nomesJogadores").value.trim();
+    nivelEscolhido=document.getElementById("nivel").value;
+    jogadores=nomes.split(",").map(n=>n.trim()).filter(n=>n!=="");
+    if(jogadores.length<2||jogadores.length>4){alert("Digite entre 2 e 4 jogadores!"); return;}
+    pontuacoes=jogadores.map(()=>0); indiceJogador=0; rodadas=0;
+    telaInicial.style.display="none"; telaJogo.style.display="block";
+    atualizarPlacar(); sortearJogador();
+}
+
+function sortearJogador(){
+    somGarrafa.play();
+    let graus=Math.floor(Math.random()*720+360);
+    garrafa.style.transform=`rotate(${graus}deg)`;
+    setTimeout(()=>{mostrarVez();},2000);
+}
+
+function mostrarVez(){vezJogador.textContent=`Vez de: ${jogadores[indiceJogador]}`; resultadoDiv.textContent="";}
+
+function gerar(tipo){
+    if(tipo==="verdade") somVerdade.play(); else somDesafio.play();
+    let frase = tipo==="verdade"? verdades[nivelEscolhido][Math.floor(Math.random()*verdades[nivelEscolhido].length)] 
+                                  : desafios[nivelEscolhido][Math.floor(Math.random()*desafios[nivelEscolhido].length)];
+    resultadoDiv.textContent=frase;
+    pontuacoes[indiceJogador]++; rodadas++;
+    atualizarPlacar();
+    if(rodadas>=maxRodadas) finalizarJogo();
+}
+
+function proximoJogador(){indiceJogador=(indiceJogador+1)%jogadores.length; sortearJogador();}
+function atualizarPlacar(){placarDiv.textContent="Placar:\n"+jogadores.map((j,i)=>`${j}: ${pontuacoes[i]} pontos`).join("\n");}
+
+function finalizarJogo(){
+    telaJogo.style.display="none"; telaFinal.style.display="block";
+    let ranking=jogadores.map((j,i)=>({nome:j,pontos:pontuacoes[i]}));
+    ranking.sort((a,b)=>b.pontos-a.pontos);
+    let medalhas=["🥇","🥈","🥉"];
+    let texto=""; ranking.forEach((r,i)=>{texto+=`${medalhas[i]||""} ${r.nome}: ${r.pontos} pontos<br>`;});
+    placarFinalDiv.innerHTML=texto;
+}
+
+function reiniciar(){
+    telaFinal.style.display="none"; telaJogo.style.display="none"; telaInicial.style.display="block";
+    document.getElementById("nomesJogadores").value=""; resultadoDiv.textContent=""; placarDiv.textContent="";
+    garrafa.style.transform="rotate(0deg)";
+}
+</script>
+
+</body>
+</html>
